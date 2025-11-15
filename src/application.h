@@ -4,21 +4,21 @@
 #include <cstdint>
 #include <expected>
 #include <string>
+#include <toml.hpp>
 
 #include "enter_window.h"
 
 class Application
 {
    public:
-    Application();
+    Application(const toml::table&);
     ~Application();
 
     int Run();
 
    private:
-    //    std::expected<void, std::uint64_t> mainLoop();
+    const toml::table& config_;
 
-   private:
     sf::RenderWindow window_;
 
     EnterWindow enter_window_;

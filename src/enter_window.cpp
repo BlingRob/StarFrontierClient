@@ -10,10 +10,10 @@ EnterWindow::ClientInfo::ClientInfo()
     password.reserve(kMaxLoginAndPasswordLength);
 }
 
-EnterWindow::EnterWindow(sf::RenderWindow& window) : render_window_(window)
+EnterWindow::EnterWindow(sf::RenderWindow& window, const toml::table& config) : render_window_(window)
 {
     // Загрузка текстуры из файла
-    if (!enter_window_texture_.loadFromFile("enter.jpg"))
+    if (!enter_window_texture_.loadFromFile(config["login_window"]["enter_image"].value_or("")))
     {
         // Ну нет картинки и нет, фиг с ней, логгируем и пошли дальше
         /// Logg

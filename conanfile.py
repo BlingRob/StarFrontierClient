@@ -6,8 +6,8 @@ class SpaceCraftClientRecipe(ConanFile):
     generators = "CMakeToolchain", "CMakeDeps"
 
     def requirements(self):
-        #self.requires("quill/10.0.1")
-        #self.requires("tomlplusplus/3.4.0")
+        self.requires("quill/10.0.1")
+        self.requires("tomlplusplus/3.4.0")
         self.requires("sfml/2.6.2")
         self.requires("imgui-sfml/2.6.1")      
 

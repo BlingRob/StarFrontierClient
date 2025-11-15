@@ -1,0 +1,13 @@
+[logging]
+filename = "application.log"
+log_dir = "./Logs"
+# 0 - 6
+log_level = 5
+
+[window]
+width=1280
+height=720
+framerate_limit=60
+
+[login_window]
+enter_image="enter.jpg"

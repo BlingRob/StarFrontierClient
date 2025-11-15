@@ -3,9 +3,13 @@
 #include <imgui-SFML.h>
 #include <imgui.h>
 
-Application::Application() : window_(sf::VideoMode(1280, 720), "SpaceCraftClient"), enter_window_(window_)
+Application::Application(const toml::table& config)
+    : config_(config),
+      window_(sf::VideoMode(config["window"]["width"].value_or(1280), config["window"]["height"].value_or(720)),
+              "SpaceCraftClient"),
+      enter_window_(window_, config)
 {
-    window_.setFramerateLimit(60);
+    window_.setFramerateLimit(config["window"]["framerate_limit"].value_or(60u));
     ImGui::SFML::Init(window_);
 }
 

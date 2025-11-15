@@ -4,11 +4,12 @@
 #include <imgui.h>
 
 #include <SFML/Graphics.hpp>
+#include <toml.hpp>
 
 class EnterWindow
 {
    public:
-    EnterWindow(sf::RenderWindow& window);
+    EnterWindow(sf::RenderWindow& window, const toml::table& config);
     ~EnterWindow() = default;
 
     void Draw();
