@@ -5,9 +5,13 @@ log_dir = "./Logs"
 log_level = 5
 
 [window]
-width=1280
-height=720
+width=1500
+height=1024
 framerate_limit=60
 
 [login_window]
-enter_image="enter.jpg"
+enter_image="res/enter.png"
+
+[audio]
+enter_background_music="res/enter_window_theme.mp3"
+click="res/click.mp3"

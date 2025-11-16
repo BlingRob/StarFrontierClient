@@ -1,7 +1,7 @@
 from conan import ConanFile
 from conan.tools.cmake import CMake
 
-class SpaceCraftClientRecipe(ConanFile):
+class StarFrontierClientRecipe(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
     generators = "CMakeToolchain", "CMakeDeps"
 

@@ -6,7 +6,7 @@
 Application::Application(const toml::table& config)
     : config_(config),
       window_(sf::VideoMode(config["window"]["width"].value_or(1280), config["window"]["height"].value_or(720)),
-              "SpaceCraftClient"),
+              "StarFrontierClient"),
       enter_window_(window_, config)
 {
     window_.setFramerateLimit(config["window"]["framerate_limit"].value_or(60u));

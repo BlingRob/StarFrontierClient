@@ -3,7 +3,9 @@
 #include <imgui-SFML.h>
 #include <imgui.h>
 
+#include <SFML/Audio.hpp>
 #include <SFML/Graphics.hpp>
+#include <SFML/System.hpp>
 #include <toml.hpp>
 
 class EnterWindow
@@ -24,8 +26,17 @@ class EnterWindow
     } client_info_;
 
    private:
+    bool initAudio(const toml::table&);
+    void drawAudioControls();
+
+   private:
     sf::RenderWindow& render_window_;
 
     sf::Texture enter_window_texture_;
     sf::Sprite enter_window_sprite_;
+
+    // Аудио компоненты
+    sf::Music background_music;
+    sf::SoundBuffer clickBuffer;
+    sf::Sound click_sound;
 };

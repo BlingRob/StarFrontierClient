@@ -23,12 +23,17 @@ EnterWindow::EnterWindow(sf::RenderWindow& window, const toml::table& config) : 
 
     // Настройка позиции
     enter_window_sprite_.setPosition(0, 0);
+
+    if (initAudio(config))
+    {
+        // logg
+    }
 }
 
 void EnterWindow::Draw()
 {
     ImGui::SetNextWindowSize(ImVec2(350, 300), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowPos(ImVec2(440, 270), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(550, 400), ImGuiCond_FirstUseEver);
 
     if (ImGui::Begin("Login",
                      nullptr,
@@ -39,7 +44,7 @@ void EnterWindow::Draw()
 
         // Центрируем элементы
         ImGui::SetCursorPosX((ImGui::GetWindowWidth() - 240) * 0.5f);
-        ImGui::Text("SpaceCraft wait you! Join us now!");
+        ImGui::Text("StarFrontier wait you! Join us now!");
 
         ImGui::Dummy(ImVec2(0.0f, 30.0f));
 
@@ -66,6 +71,7 @@ void EnterWindow::Draw()
         ImGui::SetCursorPosX((ImGui::GetWindowWidth() - 200) * 0.5f);
         if (ImGui::Button("Enter", ImVec2(100, 30)))
         {
+            click_sound.play();
             // handleLogin();
         }
 
@@ -74,12 +80,68 @@ void EnterWindow::Draw()
         // Кнопка Registration
         if (ImGui::Button("Registration", ImVec2(100, 30)))
         {
+            click_sound.play();
             // handleRegistration();
         }
 
         ImGui::End();
     }
 
+    drawAudioControls();
+
     // Отрисовка
     render_window_.draw(enter_window_sprite_);
+}
+
+bool EnterWindow::initAudio(const toml::table& config)
+{
+    // Загрузка фоновой музыки
+    if (!background_music.openFromFile(config["audio"]["enter_background_music"].value_or("")))
+    {
+        std::cout << "Failed to load background music!" << std::endl;
+        // Можно продолжить без музыки
+    }
+    else
+    {
+        background_music.setLoop(true);
+        background_music.setVolume(30.0f);  // 30% громкости
+        background_music.play();
+    }
+
+    // Загрузка звуковых эффектов
+    if (!clickBuffer.loadFromFile(config["audio"]["click"].value_or("")))
+    {
+        std::cout << "Failed to load click sound!" << std::endl;
+    }
+    else
+    {
+        click_sound.setBuffer(clickBuffer);
+    }
+
+    return true;
+}
+
+void EnterWindow::drawAudioControls()
+{
+    ImGui::SetNextWindowSize(ImVec2(350, 80));
+    ImGui::SetNextWindowPos(ImVec2(1100, 930));
+
+    if (ImGui::Begin("Audio Controls", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
+    {
+        // Громкость музыки
+        float musicVolume{background_music.getVolume()};
+        if (ImGui::SliderFloat("Music Volume", &musicVolume, 0.0f, 100.0f))
+        {
+            background_music.setVolume(musicVolume);
+        }
+
+        // Громкость звуков
+        float soundVolume{click_sound.getVolume()};
+        if (ImGui::SliderFloat("Sound Volume", &soundVolume, 0.0f, 100.0f))
+        {
+            click_sound.setVolume(soundVolume);
+        }
+
+        ImGui::End();
+    }
 }
