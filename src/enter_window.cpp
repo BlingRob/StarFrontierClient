@@ -1,6 +1,6 @@
 #include "enter_window.h"
 
-#include <iostream>
+#include "common_configure.h"
 
 constexpr std::size_t kMaxLoginAndPasswordLength{64};
 
@@ -10,13 +10,16 @@ EnterWindow::ClientInfo::ClientInfo()
     password.reserve(kMaxLoginAndPasswordLength);
 }
 
-EnterWindow::EnterWindow(sf::RenderWindow& window, const toml::table& config) : render_window_(window)
+EnterWindow::EnterWindow(sf::RenderWindow& window, const toml::table& config)
+    : logger_(Logging::LoggerFactory::GetLogger(config["logging"]["filename"].value_or(DEFAULT_LOG_FILE))),
+      render_window_(window)
 {
+    auto logger{Logging::LoggerFactory::GetLogger(config["logging"]["filename"].value_or(DEFAULT_LOG_FILE))};
     // Загрузка текстуры из файла
     if (!enter_window_texture_.loadFromFile(config["login_window"]["enter_image"].value_or("")))
     {
-        // Ну нет картинки и нет, фиг с ней, логгируем и пошли дальше
-        /// Logg
+        LOG_WARNING(
+            logger_.get(), "Enter window image not found: {}", config["login_window"]["enter_image"].value_or(""));
     }
 
     enter_window_sprite_.setTexture(enter_window_texture_);
@@ -26,7 +29,7 @@ EnterWindow::EnterWindow(sf::RenderWindow& window, const toml::table& config) : 
 
     if (initAudio(config))
     {
-        // logg
+        LOG_INFO(logger_.get(), "Audio in enter window initialized successfully.");
     }
 }
 
@@ -95,27 +98,36 @@ void EnterWindow::Draw()
 
 bool EnterWindow::initAudio(const toml::table& config)
 {
-    // Загрузка фоновой музыки
-    if (!background_music.openFromFile(config["audio"]["enter_background_music"].value_or("")))
+    try
     {
-        std::cout << "Failed to load background music!" << std::endl;
-        // Можно продолжить без музыки
-    }
-    else
-    {
-        background_music.setLoop(true);
-        background_music.setVolume(30.0f);  // 30% громкости
-        background_music.play();
-    }
+        // Загрузка фоновой музыки
+        if (!background_music.openFromFile(config["audio"]["enter_background_music"].value_or("")))
+        {
+            LOG_WARNING(logger_.get(),
+                        "Failed to load background music: {}",
+                        config["audio"]["enter_background_music"].value_or(""));
+        }
+        else
+        {
+            background_music.setLoop(true);
+            background_music.setVolume(30.0f);  // 30% громкости
+            background_music.play();
+        }
 
-    // Загрузка звуковых эффектов
-    if (!clickBuffer.loadFromFile(config["audio"]["click"].value_or("")))
-    {
-        std::cout << "Failed to load click sound!" << std::endl;
+        // Загрузка звуковых эффектов
+        if (!clickBuffer.loadFromFile(config["audio"]["click"].value_or("")))
+        {
+            LOG_WARNING(logger_.get(), "Failed to load click sound: {}", config["audio"]["click"].value_or(""));
+        }
+        else
+        {
+            click_sound.setBuffer(clickBuffer);
+        }
     }
-    else
+    catch (const std::exception& ex)
     {
-        click_sound.setBuffer(clickBuffer);
+        LOG_ERROR(logger_.get(), "Exception caught during audio initialization: {}", ex.what());
+        return false;
     }
 
     return true;

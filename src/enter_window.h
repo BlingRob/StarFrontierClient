@@ -8,6 +8,8 @@
 #include <SFML/System.hpp>
 #include <toml.hpp>
 
+#include "logger/logger.h"
+
 class EnterWindow
 {
    public:
@@ -30,6 +32,8 @@ class EnterWindow
     void drawAudioControls();
 
    private:
+    Logging::Logger& logger_;
+
     sf::RenderWindow& render_window_;
 
     sf::Texture enter_window_texture_;

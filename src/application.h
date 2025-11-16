@@ -7,6 +7,7 @@
 #include <toml.hpp>
 
 #include "enter_window.h"
+#include "logger/logger.h"
 
 class Application
 {
@@ -18,6 +19,10 @@ class Application
 
    private:
     const toml::table& config_;
+
+    Logging::Logger& logger_;
+
+    sf::Vector2u windows_size_;
 
     sf::RenderWindow window_;
 
